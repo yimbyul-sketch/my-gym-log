@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GYM LOG">
+<meta name="theme-color" content="#0d0f14">
+<title>MY GYM LOG</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#0d0f14;--card:#161a22;--card2:#1e232e;--line:#272d39;--text:#eef1f6;--sub:#8b93a3;--accent:#ff5d73;--ok:#51cf66;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font-family:inherit}
+.app{max-width:520px;margin:0 auto;padding:0 14px}
+.top{padding-top:calc(env(safe-area-inset-top) + 14px);display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:.5px;font-size:18px;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7950f2);display:grid;place-items:center}
+.today-btn{font-size:13px;padding:7px 12px;border-radius:999px;background:var(--card2);color:var(--sub);font-weight:600}
+.weeknav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.weeknav b{font-size:15px}
+.weeknav button{width:34px;height:34px;border-radius:10px;background:var(--card);font-size:18px;color:var(--sub)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 9px;border-radius:14px;background:var(--card);position:relative;transition:.2s}
+.dp small{font-size:11px;color:var(--sub);font-weight:600}
+.dp .ring{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.dp .ring span{width:24px;height:24px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.dp.sel{background:var(--card2);outline:2px solid var(--c)}
+.dp.today small{color:var(--text)}
+.dp.today::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--c)}
+.hero{position:relative;margin-top:14px;border-radius:24px;overflow:hidden;height:210px;background:radial-gradient(120% 120% at 80% 10%,color-mix(in srgb,var(--accent) 40%,#151922) 0%,#121620 55%,#0e1118 100%);border:1px solid var(--line)}
+#hero3d{position:absolute;inset:0 -6% 0 42%}
+#hero3d canvas{width:100%!important;height:100%!important;display:block;touch-action:pan-y}
+#hero3d .fallback{position:absolute;inset:0;display:grid;place-items:center}
+.hero-txt{position:absolute;left:18px;top:18px;bottom:16px;width:56%;z-index:2;display:flex;flex-direction:column;pointer-events:none}
+.hdate{font-size:12px;color:#c9cfdb;font-weight:600;letter-spacing:.3px}
+.htitle{margin:6px 0 0;font-size:22px;line-height:1.22;font-weight:800;word-break:keep-all}
+.hchips{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.1);backdrop-filter:blur(6px)}
+.chip.a{background:var(--accent);color:#fff}
+.card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line);margin-top:12px}
+.ctitle{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.row2{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.row2 .card{margin-top:12px}
+.bodycard svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.legend span{font-size:10.5px;padding:3px 7px;border-radius:999px;background:var(--card2);color:#cfd5e0;font-weight:600}
+.progcard{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.progcard .pct{font-size:24px;font-weight:900}
+.progcard .meta{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
+.progcard .meta b{color:var(--text)}
+.cardio{display:flex;gap:12px;align-items:center}
+.cardio svg{flex:0 0 96px;height:72px}
+.cardio .ct{flex:1}
+.cardio h3{margin:0;font-size:16px}
+.cardio p{margin:4px 0 10px;font-size:12px;color:var(--sub);line-height:1.45}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 12px;border-radius:10px;background:var(--card2);font-size:13px;font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button.on.skip{background:#495057}
+.ex{padding:0;overflow:hidden;position:relative}
+.ex .bar{height:4px;background:var(--card2)}
+.ex .bar i{display:block;height:100%;background:var(--gc);transition:width .3s}
+.exh{padding:14px 16px 4px;display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:14px;background:color-mix(in srgb,var(--gc) 22%,transparent);color:var(--gc)}
+.ex.complete .num{background:var(--gc);color:#111}
+.exn{flex:1;min-width:0}
+.exn h3{margin:0;font-size:16px;line-height:1.3;word-break:keep-all}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--card2);color:#cfd5e0}
+.tag.g{color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,transparent)}
+.tag.ss{background:#3b2f63;color:#d0bfff}
+.tag.t{cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.tip{margin:8px 16px 0;font-size:12.5px;color:#c4cad6;display:flex;gap:6px;line-height:1.45}
+.tip svg{flex:0 0 14px;margin-top:2px}
+.prev{margin:8px 16px 0;font-size:12px;color:var(--sub);line-height:1.5}
+.up{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:5px 9px;border-radius:8px;background:rgba(81,207,102,.14);color:#69db7c;font-weight:800;font-size:12px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 16px 0}
+.opt{padding:6px 11px;border-radius:9px;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sub)}
+.opt.on{border-color:var(--gc);color:var(--text);background:color-mix(in srgb,var(--gc) 16%,transparent)}
+.sets{padding:10px 12px 4px}
+.set{display:grid;grid-template-columns:26px 1fr 1fr 48px;gap:8px;align-items:center;padding:5px 4px;border-radius:12px;transition:.2s}
+.set .sn{font-size:13px;font-weight:800;color:var(--sub);text-align:center}
+.fld{position:relative;display:block}
+.fld input{width:100%;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:17px;font-weight:700;padding:0 34px 0 12px;outline:none;-webkit-appearance:none}
+.fld input:focus{border-color:var(--gc)}
+.fld input::placeholder{color:#5c6576;font-weight:600}
+.fld em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--sub);font-weight:700;pointer-events:none}
+.fld.bw{height:44px;border-radius:11px;background:var(--card2);display:grid;place-items:center;font-size:12px;color:var(--sub);font-weight:700}
+.chk{width:48px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;border:1px solid var(--line);transition:.15s}
+.chk svg{opacity:.35}
+.set.done{background:color-mix(in srgb,var(--gc) 9%,transparent)}
+.set.done .chk{background:var(--gc);border-color:var(--gc)}
+.set.done .chk svg{opacity:1;stroke:#111}
+.set.done input{border-color:transparent;background:transparent}
+.exf{display:flex;gap:8px;padding:6px 16px 14px}
+.exf button{font-size:12px;font-weight:700;color:var(--sub);padding:7px 10px;border-radius:9px;background:var(--card2)}
+.restcard{text-align:center;padding:26px 16px}
+.restcard svg{width:150px;height:auto}
+.restcard h3{margin:10px 0 6px}
+.restcard p{margin:0;color:var(--sub);font-size:13px;line-height:1.6}
+textarea{width:100%;min-height:70px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 12px;font-size:14px;resize:vertical;outline:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,15,20,.88);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tabbar button{padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#6b7383}
+.tabbar button.on{color:var(--text)}
+.tabbar button.on svg{stroke:var(--accent)}
+.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));width:min(492px,calc(100% - 28px));z-index:40;background:#1f2531;border:1px solid #333b4a;border-radius:18px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:.25s}
+.timer.hidden{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
+.timer .tb{height:5px;border-radius:9px;background:#2d3442;overflow:hidden}
+.timer .tb i{display:block;height:100%;background:var(--accent);width:100%}
+.timer .tr{display:flex;align-items:center;gap:8px;margin-top:10px}
+.timer .tl{font-size:12px;color:var(--sub);font-weight:700;flex:1}
+.timer .tl span{display:block;color:var(--text);font-size:13px;margin-top:1px}
+.timer b{font-size:28px;font-variant-numeric:tabular-nums;font-weight:900;margin-right:4px}
+.timer button{padding:8px 10px;border-radius:10px;background:#2d3442;font-size:12.5px;font-weight:800}
+.timer.end{background:var(--accent);border-color:var(--accent)}
+.timer.end .tl,.timer.end .tl span{color:#fff}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px}
+.tile small{font-size:12px;color:var(--sub);font-weight:700}
+.tile b{display:block;font-size:24px;font-weight:900;margin-top:4px}
+.tile b em{font-style:normal;font-size:13px;color:var(--sub);font-weight:700;margin-left:2px}
+.tile .d{font-size:12px;font-weight:700;margin-top:3px}
+.pos{color:#69db7c}.neg{color:#ff8787}
+.goal{margin-top:12px}
+.goal .gh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}
+.goal .gh span{color:var(--sub);font-weight:600}
+.gtrack{position:relative;height:12px;border-radius:9px;background:var(--card2);overflow:hidden}
+.gtrack i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
+.gtrack .zone{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.12);border-left:2px dashed rgba(255,255,255,.35);border-right:2px dashed rgba(255,255,255,.35)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .c .b{width:100%;max-width:34px;border-radius:8px 8px 4px 4px;min-height:4px;position:relative;transition:height .4s}
+.chart .c .b span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;color:#cfd5e0;white-space:nowrap}
+.chart .c small{font-size:11px;color:var(--sub);font-weight:700}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pr:first-of-type{border-top:0}
+.pr .pn{flex:1;font-size:14px;font-weight:700}
+.pr .pn small{display:block;color:var(--sub);font-size:11.5px;font-weight:600;margin-top:2px}
+.pr .pv{text-align:right;font-weight:900;font-size:16px}
+.pr svg{flex:0 0 70px}
+.empty{color:var(--sub);font-size:13px;text-align:center;padding:10px 0}
+.guide{display:flex;gap:14px;align-items:flex-start}
+.guide svg{flex:0 0 52px;height:52px}
+.guide h3{margin:0 0 4px;font-size:15px}
+.guide p,.guide li{margin:0;font-size:13px;color:#c4cad6;line-height:1.6}
+.guide ul{margin:0;padding-left:16px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t td,table.t th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{color:var(--sub);font-weight:700;font-size:12px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{padding:13px;border-radius:12px;background:var(--card2);font-weight:800;font-size:14px}
+.btn.danger{color:#ff8787;grid-column:span 2}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-30px);opacity:0;background:#2b3240;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:60;transition:.3s;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media (max-width:360px){.htitle{font-size:19px}.set{grid-template-columns:22px 1fr 1fr 44px;gap:6px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg></i>MY GYM LOG</div>
+    <button class="today-btn" data-act="today">오늘로</button>
+  </div>
+  <div class="weeknav"><button data-act="wprev">‹</button><b id="weeklabel"></b><button data-act="wnext">›</button></div>
+  <div class="days" id="days"></div>
+
+  <section class="hero" id="hero">
+    <div id="hero3d"><div class="fallback" id="fallback3d"></div></div>
+    <div class="hero-txt"><div class="hdate" id="hdate"></div><h1 class="htitle" id="htitle"></h1><div class="hchips" id="hchips"></div></div>
+  </section>
+
+  <main id="view"></main>
+</div>
+
+<div class="timer hidden" id="timer">
+  <div class="tb"><i id="tbar"></i></div>
+  <div class="tr">
+    <div class="tl">휴식 타이머<span id="tname">-</span></div>
+    <b id="tval">0:00</b>
+    <button data-act="tminus">-15</button><button data-act="tplus">+15</button><button data-act="tclose">닫기</button>
+  </div>
+</div>
+
+<nav class="tabbar"><div class="in">
+  <button data-act="tab" data-t="day" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>운동</button>
+  <button data-act="tab" data-t="stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>주간 통계</button>
+  <button data-act="tab" data-t="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></svg>가이드</button>
+</div></nav>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" class="hide">
+
+<script>
+/* ================= 데이터 정의 ================= */
+const DAYS=['일','월','화','수','목','금','토'];
+const GROUP={
+  chest:{n:'가슴',c:'#ff5d73'}, tri:{n:'삼두',c:'#f783ac'}, calf:{n:'종아리',c:'#20c997'},
+  back:{n:'등',c:'#4dabf7'}, bi:{n:'이두',c:'#748ffc'}, abs:{n:'코어',c:'#ffd43b'},
+  quad:{n:'허벅지 앞',c:'#51cf66'}, ham:{n:'허벅지 뒤·둔근',c:'#94d82d'}, shoulder:{n:'어깨',c:'#ff922b'},
+  warm:{n:'워밍업',c:'#adb5bd'}, grip:{n:'전신·악력',c:'#b197fc'}
+};
+const FOCUS_NAME={chest:'가슴',tri:'삼두',calf:'종아리',back:'등',bi:'이두',abs:'코어',quad:'허벅지 앞',ham:'햄스트링',glute:'둔근',shoulder:'어깨',lowback:'허리',grip:'전완'};
+const MORNING={
+  HIIT:{n:'HIIT 20분',d:'인터벌로 짧고 강하게. 컨디션 안 좋으면 강도를 낮춰도 OK.'},
+  JOG:{n:'가벼운 조깅 20분',d:'편하게 대화 가능한 속도로. 숨이 차면 너무 빠른 거야.'},
+  JOG_OPT:{n:'가벼운 조깅 또는 휴식',d:'하체 하는 날이라 HIIT는 빼. 대화 가능한 속도의 조깅만, 피곤하면 쉬어도 돼.'},
+  REST:{n:'휴식',d:'아침 유산소도 쉬는 날. 회복도 루틴이야.'}
+};
+const PROGRAM={
+  1:{title:'완전 휴식',color:'#74c0fc',morning:'REST',focus:[],rest:'주간 첫날은 완전 휴식. 근육은 쉴 때 자라. 대신 오늘 식단(단백질 120~140g)은 챙기자.'},
+  2:{title:'가슴A (중량) + 삼두 + 종아리',color:'#ff5d73',morning:'HIIT',focus:['chest','tri','shoulder','calf'],ex:[
+    {id:'warm_chest',name:'워밍업: 푸시업 + 빈 바 벤치',group:'warm',sets:2,min:10,max:10,unit:'reps',rest:45,weighted:false,tip:'5분 정도 가볍게. 날개뼈 모으는 감각 잡기.'},
+    {id:'bench',name:'벤치프레스',opts:['바벨','덤벨'],group:'chest',sets:4,min:6,max:8,unit:'reps',rest:120,tip:'휴식 2분, 내릴 때 2~3초. 날개뼈 모으고 내린 상태 고정.'},
+    {id:'incline_db',name:'인클라인 덤벨 프레스 (30°)',group:'chest',sets:3,min:8,max:10,unit:'reps',rest:90,tip:'윗가슴 타겟.'},
+    {id:'dips',name:'딥스',opts:['맨몸','어시스트','중량'],group:'tri',sets:3,min:8,max:12,unit:'reps',rest:30,ss:'A',tip:'상체를 약간 앞으로 숙이기. 어시스트면 보조 무게(kg) 기록.'},
+    {id:'pushdown',name:'케이블 푸시다운',group:'tri',sets:3,min:12,max:12,unit:'reps',rest:90,ss:'A',tip:'딥스와 번갈아 슈퍼세트로.'},
+    {id:'calf_stand',name:'스탠딩 카프레이즈',group:'calf',sets:4,min:12,max:15,unit:'reps',rest:60,tip:'맨 아래에서 2초 멈춤, 꼭대기 1초. 반동 금지.'}
+  ]},
+  3:{title:'등 + 이두 + 코어',color:'#4dabf7',morning:'HIIT',focus:['back','bi','abs','grip'],ex:[
+    {id:'latpull',name:'랫풀다운 / 풀업',opts:['랫풀다운','풀업'],group:'back',sets:4,min:8,max:10,unit:'reps',rest:90,tip:'풀업이면 맨몸은 0, 어시스트는 보조 무게 기록.'},
+    {id:'db_row',name:'원암 덤벨 로우',group:'back',sets:3,min:10,max:10,unit:'reps',rest:75,perSide:true,tip:'한쪽씩. 팔꿈치를 골반 쪽으로 당기기.'},
+    {id:'cable_row',name:'시티드 케이블 로우',group:'back',sets:3,min:10,max:12,unit:'reps',rest:75},
+    {id:'db_curl',name:'덤벨 컬',group:'bi',sets:3,min:10,max:12,unit:'reps',rest:20,ss:'B',tip:'해머컬과 슈퍼세트.'},
+    {id:'hammer',name:'해머컬',group:'bi',sets:3,min:10,max:12,unit:'reps',rest:75,ss:'B'},
+    {id:'hlr',name:'행잉 레그레이즈',group:'abs',sets:3,min:10,max:12,unit:'reps',rest:60,weighted:false,tip:'반동 없이 천천히.'},
+    {id:'plank',name:'플랭크',group:'abs',sets:3,min:45,max:45,unit:'sec',rest:45,weighted:false}
+  ]},
+  4:{title:'하체 + 종아리',color:'#51cf66',morning:'JOG_OPT',focus:['quad','ham','glute','calf'],ex:[
+    {id:'squat',name:'스쿼트',opts:['바벨','스미스','고블릿'],group:'quad',sets:4,min:6,max:10,unit:'reps',rest:150},
+    {id:'rdl',name:'루마니안 데드리프트',group:'ham',sets:3,min:8,max:10,unit:'reps',rest:120,tip:'허리 중립, 엉덩이를 뒤로 빼며 햄스트링 늘리기.'},
+    {id:'legpress',name:'레그프레스 / 런지',opts:['레그프레스','런지'],group:'quad',sets:3,min:10,max:12,unit:'reps',rest:90},
+    {id:'calf_heavy',name:'스탠딩 카프레이즈 (무겁게)',group:'calf',sets:4,min:10,max:12,unit:'reps',rest:60,tip:'무릎 편 상태 → 바깥쪽 큰 종아리 근육(비복근).'},
+    {id:'calf_seat',name:'시티드 카프레이즈',group:'calf',sets:3,min:15,max:20,unit:'reps',rest:45,tip:'무릎 굽힌 상태 → 안쪽 깊은 근육(가자미근).'}
+  ]},
+  5:{title:'웨이트 휴식 + 아침 HIIT',color:'#74c0fc',morning:'HIIT',focus:[],rest:'웨이트는 쉬고 아침 HIIT만. 수·목 이어진 피로를 풀어주는 날.'},
+  6:{title:'가슴B (볼륨) + 어깨 + 종아리',color:'#ff922b',morning:'HIIT',focus:['chest','shoulder','tri','calf'],ex:[
+    {id:'incline_bb',name:'인클라인 프레스',opts:['바벨','스미스'],group:'chest',sets:4,min:8,max:10,unit:'reps',rest:120},
+    {id:'fly',name:'펙덱 / 케이블 플라이',opts:['펙덱','케이블 플라이'],group:'chest',sets:3,min:12,max:15,unit:'reps',rest:60,tip:'가슴 쥐어짜는 느낌으로 1초 정지.'},
+    {id:'ohp',name:'덤벨 숄더프레스',group:'shoulder',sets:3,min:8,max:10,unit:'reps',rest:90},
+    {id:'lat_raise',name:'사이드 레터럴 레이즈',group:'shoulder',sets:3,min:15,max:15,unit:'reps',rest:45},
+    {id:'pushup_max',name:'푸시업 (마무리)',group:'chest',sets:1,min:0,max:0,unit:'max',rest:60,weighted:false,noCount:true,tip:'1세트 최대 반복. 지난번 기록 깨기.'},
+    {id:'calf_single',name:'한 발 카프레이즈',group:'calf',sets:3,min:15,max:15,unit:'reps',rest:45,perSide:true,tip:'양쪽 각각 15회.'}
+  ]},
+  0:{title:'몸 뒷면·전신 + 코어',color:'#b197fc',morning:'JOG',focus:['back','lowback','ham','glute','chest','abs','grip'],ex:[
+    {id:'deadlift',name:'데드리프트 (중간 무게)',group:'ham',sets:3,min:5,max:5,unit:'reps',rest:150,tip:'자세 위주. 무게 욕심 금지.'},
+    {id:'pullup',name:'풀업 / 어시스트 풀업',opts:['풀업','어시스트 풀업'],group:'back',sets:3,min:0,max:0,unit:'max',rest:120,tip:'매 세트 최대 반복. 어시스트면 보조 무게 기록.'},
+    {id:'floor',name:'덤벨 플로어프레스 / 푸시업',opts:['덤벨 플로어프레스','푸시업'],group:'chest',sets:3,min:10,max:15,unit:'reps',rest:75,tip:'이번 주 가슴 3번째 자극.'},
+    {id:'cable_crunch',name:'케이블 크런치',group:'abs',sets:3,min:12,max:15,unit:'reps',rest:60},
+    {id:'farmers',name:'파머스 워크',group:'grip',sets:3,min:40,max:40,unit:'m',rest:90,tip:'덤벨 들고 걷기. 어깨 내리고 코어 단단히. 무게는 한 손 기준.'}
+  ]}
+};
+const EX={};Object.values(PROGRAM).forEach(p=>(p.ex||[]).forEach(e=>EX[e.id]=e));
+const KEY_LIFTS=['bench','incline_bb','incline_db','squat','deadlift','rdl','latpull','cable_row','ohp','calf_heavy'];
+
+/* ================= 상태 ================= */
+const SKEY='mygymlog_v1';
+let state;try{state=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){state={}}
+state.logs=state.logs||{};
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>localStorage.setItem(SKEY,JSON.stringify(state)),150)}
+function saveNow(){localStorage.setItem(SKEY,JSON.stringify(state))}
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pkey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const weekStart=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))};
+const md=k=>{const d=pkey(k);return `${d.getMonth()+1}/${d.getDate()}`};
+let sel=new Date();sel=new Date(sel.getFullYear(),sel.getMonth(),sel.getDate());
+let tab='day';
+const $=s=>document.querySelector(s);
+
+function getLog(k,create){if(!state.logs[k]&&create)state.logs[k]={ex:{}};return state.logs[k]}
+function exData(k,ex){const L=state.logs[k];const d=L&&L.ex&&L.ex[ex.id];if(d)return d;return{opt:0,sets:Array.from({length:ex.sets},()=>({w:'',r:'',done:false}))}}
+function ensureEx(k,ex){const L=getLog(k,true);L.ex=L.ex||{};if(!L.ex[ex.id])L.ex[ex.id]=exData(k,ex);return L.ex[ex.id]}
+function sortedKeys(){return Object.keys(state.logs).sort()}
+function prevRecord(k,id){const ks=sortedKeys();for(let i=ks.length-1;i>=0;i--){if(ks[i]>=k)continue;const d=state.logs[ks[i]].ex&&state.logs[ks[i]].ex[id];if(d&&d.sets.some(s=>s.done))return{date:ks[i],data:d}}return null}
+function isTopHit(ex,d){if(!d||ex.unit==='max')return false;const done=d.sets.filter(s=>s.done);if(done.length<ex.sets)return false;return done.every(s=>+s.r>=ex.max)}
+function dayStats(k){const P=PROGRAM[pkey(k).getDay()];const r={sets:0,total:0,vol:0,chest:0,calf:0};if(!P.ex)return r;const L=state.logs[k];
+  P.ex.forEach(ex=>{const d=L&&L.ex&&L.ex[ex.id];r.total+=d?d.sets.length:ex.sets;if(!d)return;d.sets.forEach(s=>{if(!s.done)return;r.sets++;if(ex.weighted!==false)r.vol+=(+s.w||0)*(+s.r||0)*(ex.perSide?2:1);if(ex.group==='chest'&&!ex.noCount)r.chest++;if(ex.group==='calf')r.calf++})});return r}
+function dayPct(k){const P=PROGRAM[pkey(k).getDay()];const L=state.logs[k];let tot=0,done=0;
+  if(P.ex){const s=dayStats(k);tot+=s.total;done+=s.sets}
+  if(P.morning!=='REST'){tot+=P.ex?2:1;if(L&&L.cardio==='done')done+=P.ex?2:1}
+  return tot?done/tot:null}
+
+/* ================= 일러스트 (SVG) ================= */
+function bodySVG(focus,color){
+  const on=g=>focus.includes(g);
+  const f=g=>on(g)?color:'#2a303c';
+  const op=g=>on(g)?1:1;
+  const fig=(cx,side)=>{
+    const front=side==='front';
+    let s=`<g>`;
+    // base silhouette
+    s+=`<circle cx="${cx}" cy="20" r="12" fill="#3a4150"/>`;
+    s+=`<rect x="${cx-5}" y="30" width="10" height="9" rx="3" fill="#3a4150"/>`;
+    s+=`<path d="M${cx-25} 42 Q${cx} 35 ${cx+25} 42 L${cx+20} 106 L${cx-20} 106 Z" fill="#333a48"/>`;
+    s+=`<rect x="${cx-21}" y="102" width="42" height="20" rx="8" fill="#333a48"/>`;
+    // shoulders
+    s+=`<circle cx="${cx-27}" cy="49" r="9" fill="${f('shoulder')}"/><circle cx="${cx+27}" cy="49" r="9" fill="${f('shoulder')}"/>`;
+    // upper arms
+    const ua=front?'bi':'tri';
+    s+=`<ellipse cx="${cx-32}" cy="73" rx="6.5" ry="15" fill="${f(ua)}"/><ellipse cx="${cx+32}" cy="73" rx="6.5" ry="15" fill="${f(ua)}"/>`;
+    // forearms
+    s+=`<ellipse cx="${cx-35}" cy="102" rx="5.5" ry="13" fill="${f('grip')}"/><ellipse cx="${cx+35}" cy="102" rx="5.5" ry="13" fill="${f('grip')}"/>`;
+    s+=`<circle cx="${cx-36}" cy="119" r="4.5" fill="#3a4150"/><circle cx="${cx+36}" cy="119" r="4.5" fill="#3a4150"/>`;
+    if(front){
+      s+=`<path d="M${cx-2} 47 L${cx-21} 47 Q${cx-24} 60 ${cx-14} 66 Q${cx-5} 67 ${cx-2} 62 Z" fill="${f('chest')}"/>`;
+      s+=`<path d="M${cx+2} 47 L${cx+21} 47 Q${cx+24} 60 ${cx+14} 66 Q${cx+5} 67 ${cx+2} 62 Z" fill="${f('chest')}"/>`;
+      for(let i=0;i<3;i++){s+=`<rect x="${cx-10}" y="${70+i*11}" width="9" height="9" rx="3" fill="${f('abs')}"/><rect x="${cx+1}" y="${70+i*11}" width="9" height="9" rx="3" fill="${f('abs')}"/>`}
+      s+=`<ellipse cx="${cx-11}" cy="144" rx="9.5" ry="23" fill="${f('quad')}"/><ellipse cx="${cx+11}" cy="144" rx="9.5" ry="23" fill="${f('quad')}"/>`;
+      s+=`<ellipse cx="${cx-11}" cy="188" rx="6" ry="17" fill="${f('calf')}" opacity=".8"/><ellipse cx="${cx+11}" cy="188" rx="6" ry="17" fill="${f('calf')}" opacity=".8"/>`;
+    }else{
+      s+=`<path d="M${cx-15} 40 L${cx+15} 40 L${cx} 60 Z" fill="${f('back')}"/>`;
+      s+=`<path d="M${cx-3} 58 L${cx-21} 47 Q${cx-23} 74 ${cx-9} 88 L${cx-3} 84 Z" fill="${f('back')}"/>`;
+      s+=`<path d="M${cx+3} 58 L${cx+21} 47 Q${cx+23} 74 ${cx+9} 88 L${cx+3} 84 Z" fill="${f('back')}"/>`;
+      s+=`<rect x="${cx-7}" y="86" width="14" height="16" rx="4" fill="${f('lowback')}"/>`;
+      s+=`<ellipse cx="${cx-10}" cy="113" rx="10.5" ry="9" fill="${f('glute')}"/><ellipse cx="${cx+10}" cy="113" rx="10.5" ry="9" fill="${f('glute')}"/>`;
+      s+=`<ellipse cx="${cx-11}" cy="146" rx="9.5" ry="21" fill="${f('ham')}"/><ellipse cx="${cx+11}" cy="146" rx="9.5" ry="21" fill="${f('ham')}"/>`;
+      s+=`<ellipse cx="${cx-11}" cy="186" rx="7" ry="17" fill="${f('calf')}"/><ellipse cx="${cx+11}" cy="186" rx="7" ry="17" fill="${f('calf')}"/>`;
+    }
+    s+=`<ellipse cx="${cx-12}" cy="208" rx="6" ry="4" fill="#3a4150"/><ellipse cx="${cx+12}" cy="208" rx="6" ry="4" fill="#3a4150"/>`;
+    s+=`<text x="${cx}" y="226" text-anchor="middle" font-size="10" font-weight="700" fill="#6b7383">${front?'앞':'뒤'}</text></g>`;
+    return s};
+  return `<svg viewBox="0 0 200 232">${fig(50,'front')}${fig(150,'back')}</svg>`;
+}
+function runnerSVG(c,hiit){
+  return `<svg viewBox="0 0 120 90" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="60" cy="84" rx="40" ry="4" fill="#232936"/>
+  ${hiit?`<path d="M96 10 L86 30 L95 30 L84 52" stroke="#ffd43b" stroke-width="4"/>`:`<circle cx="98" cy="18" r="9" fill="#ffd43b" opacity=".85"/>`}
+  <path d="M10 40 H28 M6 50 H24 M14 60 H30" stroke="#3a4150" stroke-width="4"/>
+  <circle cx="70" cy="17" r="8" fill="${c}"/>
+  <path d="M66 28 L58 51" stroke="${c}" stroke-width="7"/>
+  <path d="M64 33 L76 41 L84 33" stroke="${c}" stroke-width="5"/>
+  <path d="M64 33 L52 39 L45 31" stroke="${c}" stroke-width="5" opacity=".7"/>
+  <path d="M58 51 L71 62 L66 79" stroke="${c}" stroke-width="6"/>
+  <path d="M58 51 L47 64 L35 63" stroke="${c}" stroke-width="6" opacity=".7"/>
+  </svg>`}
+function moonSVG(c){
+  return `<svg viewBox="0 0 120 90"><circle cx="60" cy="46" r="30" fill="${c}" opacity=".12"/>
+  <path d="M66 18 A28 28 0 1 0 88 62 A22 22 0 1 1 66 18 Z" fill="${c}"/>
+  <text x="80" y="30" font-size="13" font-weight="900" fill="#cfd5e0">z</text><text x="90" y="20" font-size="10" font-weight="900" fill="#8b93a3">z</text><text x="98" y="12" font-size="8" font-weight="900" fill="#5c6576">z</text>
+  <circle cx="20" cy="20" r="2" fill="#cfd5e0"/><circle cx="30" cy="70" r="1.5" fill="#8b93a3"/><circle cx="104" cy="74" r="2" fill="#cfd5e0"/></svg>`}
+function dumbbellSVG(c){
+  return `<svg viewBox="0 0 160 100" width="70%"><ellipse cx="80" cy="88" rx="56" ry="6" fill="#000" opacity=".35"/>
+  <rect x="34" y="46" width="92" height="8" rx="4" fill="#cfd5e0"/><rect x="60" y="45" width="40" height="10" rx="4" fill="#3a4150"/>
+  <rect x="20" y="26" width="14" height="48" rx="5" fill="${c}"/><rect x="8" y="33" width="12" height="34" rx="4" fill="${c}" opacity=".8"/>
+  <rect x="126" y="26" width="14" height="48" rx="5" fill="${c}"/><rect x="140" y="33" width="12" height="34" rx="4" fill="${c}" opacity=".8"/></svg>`}
+const ICON={
+  check:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  bulb:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffd43b" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>`,
+  clock:`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>`,
+  up:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`
+};
+
+/* ================= 렌더링 ================= */
+function render(){
+  const P=PROGRAM[sel.getDay()];
+  document.documentElement.style.setProperty('--accent',P.color);
+  renderWeek();renderHero();
+  $('#hero').classList.toggle('hide',tab!=='day');
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  if(tab==='day')renderDay();else if(tab==='stats')renderStats();else renderGuide();
+}
+function renderWeek(){
+  const ws=weekStart(sel),we=addDays(ws,6),today=dkey(new Date());
+  $('#weeklabel').textContent=`${ws.getMonth()+1}월 ${ws.getDate()}일 – ${we.getMonth()+1}월 ${we.getDate()}일`;
+  let h='';for(let i=0;i<7;i++){const d=addDays(ws,i),k=dkey(d),P=PROGRAM[d.getDay()];const p=dayPct(k);
+    const deg=p==null?0:Math.round(p*360);const full=p!=null&&p>=1;
+    h+=`<button class="dp ${k===dkey(sel)?'sel':''} ${k===today?'today':''}" style="--c:${P.color}" data-act="day" data-k="${k}">
+      <small>${DAYS[d.getDay()]}</small>
+      <div class="ring" style="background:conic-gradient(${P.color} ${deg}deg,#2a303c 0)"><span style="${full?`background:${P.color};color:#111`:''}">${d.getDate()}</span></div></button>`}
+  $('#days').innerHTML=h;
+}
+function renderHero(){
+  const P=PROGRAM[sel.getDay()];
+  $('#hdate').textContent=`${sel.getMonth()+1}월 ${sel.getDate()}일 ${DAYS[sel.getDay()]}요일${dkey(sel)===dkey(new Date())?' · 오늘':''}`;
+  $('#htitle').textContent=P.title;
+  const chips=[];if(P.ex)chips.push(`<span class="chip a">웨이트 40분</span>`);else chips.push(`<span class="chip">웨이트 휴식</span>`);
+  chips.push(`<span class="chip">아침 ${MORNING[P.morning].n}</span>`);
+  $('#hchips').innerHTML=chips.join('');
+  $('#fallback3d').innerHTML=P.ex?dumbbellSVG(P.color):moonSVG(P.color);
+  window.HERO={mode:P.ex?'dumbbell':'moon',color:P.color};
+  window.dispatchEvent(new CustomEvent('hero',{detail:window.HERO}));
+}
+function targetStr(ex){const u={reps:'',sec:'초',m:'m',max:''}[ex.unit];if(ex.unit==='max')return `${ex.sets}×최대`;const r=ex.min===ex.max?ex.min:`${ex.min}~${ex.max}`;return `${ex.sets}×${r}${u}${ex.perSide?' (양쪽)':''}`}
+const fmtRest=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
+function fmtSet(ex,s){const r=s.r||'-';const u=ex.unit==='sec'?'초':ex.unit==='m'?'m':'';return ex.weighted===false||!s.w?`${r}${u}`:`${s.w}×${r}${u}`}
+
+function renderDay(){
+  const k=dkey(sel),P=PROGRAM[sel.getDay()],L=state.logs[k]||{};
+  let h='';
+  const st=dayStats(k);const p=dayPct(k);const pct=p==null?0:Math.round(p*100);
+  const C=2*Math.PI*34;
+  h+=`<div class="row2"><div class="card bodycard"><div class="ctitle">오늘 타겟 부위</div>${bodySVG(P.focus,P.color)}
+    <div class="legend">${P.focus.length?P.focus.map(g=>`<span>${FOCUS_NAME[g]}</span>`).join(''):'<span>회복</span>'}</div></div>
+    <div class="card progcard"><div class="ctitle" style="margin:0 0 6px">오늘 진행률</div>
+    <svg width="96" height="96" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" stroke="#2a303c" stroke-width="8" fill="none"/>
+    <circle cx="40" cy="40" r="34" stroke="${P.color}" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 40 40)"/>
+    <text x="40" y="46" text-anchor="middle" font-size="17" font-weight="900" fill="#eef1f6">${pct}%</text></svg>
+    <div class="meta">${P.ex?`세트 <b>${st.sets}/${st.total}</b><br>볼륨 <b>${Math.round(st.vol).toLocaleString()}kg</b><br>`:''}아침 <b>${L.cardio==='done'?'완료':L.cardio==='skip'?'건너뜀':P.morning==='REST'?'휴식':'대기'}</b></div></div></div>`;
+  // 아침 유산소
+  const M=MORNING[P.morning];
+  h+=`<div class="card"><div class="ctitle">아침 20분<span>${DAYS[sel.getDay()]}요일</span></div><div class="cardio">${P.morning==='REST'?moonSVG(P.color):runnerSVG(P.color,P.morning==='HIIT')}
+    <div class="ct"><h3>${M.n}</h3><p>${M.d}</p>${P.morning==='REST'?'':`<div class="seg">
+    <button class="${L.cardio==='done'?'on':''}" data-act="cardio" data-v="done">완료</button>
+    <button class="skip ${L.cardio==='skip'?'on skip':''}" data-act="cardio" data-v="skip">${P.morning==='JOG_OPT'?'휴식함':'건너뜀'}</button></div>`}</div></div></div>`;
+  if(P.ex){P.ex.forEach((ex,i)=>h+=exCard(k,ex,i))}
+  else h+=`<div class="card restcard">${moonSVG(P.color)}<h3>웨이트 쉬는 날</h3><p>${P.rest}</p></div>`;
+  h+=`<div class="card"><div class="ctitle">메모 (컨디션, 식단, 회식/술/야식 등)</div><textarea id="memo" placeholder="예) 어제 회식, 컨디션 7/10, 단백질 130g">${(L.memo||'').replace(/</g,'&lt;')}</textarea></div>`;
+  $('#view').innerHTML=h;
+}
+function exCard(k,ex,idx){
+  const d=exData(k,ex),g=GROUP[ex.group],prev=prevRecord(k,ex.id);
+  const done=d.sets.filter(s=>s.done).length,complete=done>=d.sets.length;
+  const top=isTopHit(ex,d),prevTop=prev&&isTopHit(ex,prev.data);
+  const ul=ex.unit==='sec'?'초':ex.unit==='m'?'m':'회';
+  const label=ex.weighted===false?'난이도 올리기':'한 단계 증량';
+  let h=`<div class="card ex ${complete?'complete':''}" style="--gc:${g.c}"><div class="bar"><i style="width:${done/d.sets.length*100}%"></i></div>
+  <div class="exh"><div class="num">${complete?ICON.check.replace('#fff','#111'):idx+1}</div><div class="exn"><h3>${ex.name}</h3>
+  <div class="tags"><span class="tag g">${g.n}</span><span class="tag">${targetStr(ex)}</span>${ex.ss?`<span class="tag ss">슈퍼세트 ${ex.ss}</span>`:''}
+  <span class="tag t" data-act="timer" data-ex="${ex.id}">${ICON.clock} ${fmtRest(ex.rest)}</span></div></div></div>`;
+  if(ex.opts)h+=`<div class="opts">${ex.opts.map((o,i)=>`<button class="opt ${(d.opt||0)===i?'on':''}" data-act="opt" data-ex="${ex.id}" data-i="${i}">${o}</button>`).join('')}</div>`;
+  if(ex.tip)h+=`<div class="tip">${ICON.bulb}<span>${ex.tip}</span></div>`;
+  if(prev){const ps=prev.data.sets.filter(s=>s.done);h+=`<div class="prev">지난 기록 (${md(prev.date)}${ex.opts?' · '+ex.opts[prev.data.opt||0]:''}) · ${ps.map(s=>fmtSet(ex,s)).join(' / ')}`;
+    if(prevTop&&!top)h+=`<br><span class="up">${ICON.up} 지난번 목표 상단 달성 → 오늘 ${label}</span>`;h+=`</div>`}
+  if(top)h+=`<div class="prev"><span class="up">${ICON.up} 목표 상단 전 세트 달성! 다음 주 ${label}</span></div>`;
+  h+=`<div class="sets">`;
+  d.sets.forEach((s,i)=>{const p=prev&&(prev.data.sets[i]||prev.data.sets[prev.data.sets.length-1]);
+    const pw=p&&p.w?p.w:'';const pr=p&&p.r?p.r:(ex.unit==='max'?'':ex.max);
+    const phr=p&&p.r?p.r:(ex.unit==='max'?'최대':ex.min===ex.max?ex.min:`${ex.min}~${ex.max}`);
+    h+=`<div class="set ${s.done?'done':''}"><span class="sn">${i+1}</span>
+    ${ex.weighted===false?`<span class="fld bw">맨몸</span>`:`<label class="fld"><input class="in" inputmode="decimal" data-f="w" data-ex="${ex.id}" data-i="${i}" value="${s.w}" placeholder="${pw||'무게'}"><em>kg</em></label>`}
+    <label class="fld"><input class="in" inputmode="numeric" data-f="r" data-ex="${ex.id}" data-i="${i}" value="${s.r}" placeholder="${phr}"><em>${ul}</em></label>
+    <button class="chk" data-act="check" data-ex="${ex.id}" data-i="${i}" data-pw="${pw}" data-pr="${pr}">${ICON.check}</button></div>`});
+  h+=`</div><div class="exf"><button data-act="addset" data-ex="${ex.id}">+ 세트</button>${d.sets.length>1?`<button data-act="delset" data-ex="${ex.id}">− 세트</button>`:''}</div></div>`;
+  return h;
+}
+
+function renderStats(){
+  const ws=weekStart(sel);let tot={sets:0,total:0,vol:0,chest:0,calf:0,wDays:0,wDone:0,hiitPlan:0,hiitDone:0,jogDone:0,calfDays:0};
+  const bars=[];
+  for(let i=0;i<7;i++){const d=addDays(ws,i),k=dkey(d),P=PROGRAM[d.getDay()],s=dayStats(k),L=state.logs[k]||{};
+    ['sets','total','vol','chest','calf'].forEach(x=>tot[x]+=s[x]);
+    if(P.ex){tot.wDays++;if(s.total&&s.sets>=s.total)tot.wDone++;if(s.calf)tot.calfDays++}
+    if(P.morning==='HIIT'){tot.hiitPlan++;if(L.cardio==='done')tot.hiitDone++}
+    if((P.morning==='JOG'||P.morning==='JOG_OPT')&&L.cardio==='done')tot.jogDone++;
+    bars.push({l:DAYS[d.getDay()],p:P.ex?(s.total?s.sets/s.total:0):null,c:P.color,k});}
+  const lw=weekStart(addDays(sel,-7));let lvol=0;for(let i=0;i<7;i++)lvol+=dayStats(dkey(addDays(lw,i))).vol;
+  const dv=lvol?Math.round((tot.vol-lvol)/lvol*100):null;
+  let h=`<div class="tiles">
+   <div class="tile"><small>웨이트 완료</small><b>${tot.wDone}<em>/ ${tot.wDays}일</em></b><div class="d" style="color:var(--sub)">세트 ${tot.sets}/${tot.total}</div></div>
+   <div class="tile"><small>아침 HIIT</small><b>${tot.hiitDone}<em>/ ${tot.hiitPlan}회</em></b><div class="d" style="color:var(--sub)">조깅 ${tot.jogDone}회</div></div>
+   <div class="tile"><small>총 볼륨</small><b>${Math.round(tot.vol).toLocaleString()}<em>kg</em></b><div class="d ${dv==null?'':dv>=0?'pos':'neg'}">${dv==null?'지난주 기록 없음':`지난주 대비 ${dv>=0?'+':''}${dv}%`}</div></div>
+   <div class="tile"><small>운동 진행률</small><b>${tot.total?Math.round(tot.sets/tot.total*100):0}<em>%</em></b><div class="d" style="color:var(--sub)">${md(dkey(ws))} 주간</div></div></div>`;
+  const goalBar=(name,v,lo,hi,max,c,note)=>`<div class="goal"><div class="gh">${name}<span>${v}세트 · 목표 ${lo===hi?lo:lo+'~'+hi}${note||''}</span></div>
+    <div class="gtrack"><div class="zone" style="left:${lo/max*100}%;width:${(hi-lo)/max*100}%"></div><i style="width:${Math.min(v/max,1)*100}%;background:${c}"></i></div></div>`;
+  h+=`<div class="card"><div class="ctitle">주간 목표 세트</div>
+   ${goalBar('가슴',tot.chest,14,17,20,'#ff5d73')}
+   ${goalBar('종아리',tot.calf,17,18,20,'#20c997',` · ${tot.calfDays}/3회`)}
+   ${goalBar('HIIT (주 3~4회)',tot.hiitDone,3,4,5,'#ffd43b').replace('세트 ·','회 ·')}</div>`;
+  h+=`<div class="card"><div class="ctitle">요일별 완료율</div><div class="chart">${bars.map(b=>`<div class="c"><div class="b" style="height:${b.p==null?4:Math.max(b.p*100,3)}%;background:${b.p==null?'#2a303c':b.c}">${b.p==null?'':`<span>${Math.round(b.p*100)}%</span>`}</div><small>${b.l}</small></div>`).join('')}</div></div>`;
+  // 8주 볼륨
+  const wk=[];for(let w=7;w>=0;w--){const s=weekStart(addDays(sel,-7*w));let v=0;for(let i=0;i<7;i++)v+=dayStats(dkey(addDays(s,i))).vol;wk.push({l:md(dkey(s)),v})}
+  const mv=Math.max(...wk.map(x=>x.v),1);
+  h+=`<div class="card"><div class="ctitle">최근 8주 볼륨 추이</div><div class="chart">${wk.map((x,i)=>`<div class="c"><div class="b" style="height:${Math.max(x.v/mv*100,3)}%;background:${i===7?'var(--accent)':'#3a4150'}">${x.v?`<span>${x.v>=1000?(x.v/1000).toFixed(1)+'t':x.v}</span>`:''}</div><small style="font-size:9.5px">${x.l}</small></div>`).join('')}</div></div>`;
+  // 증량 대상
+  const ups=[];Object.values(EX).forEach(ex=>{const r=prevRecord('9999-99-99',ex.id);if(r&&isTopHit(ex,r.data))ups.push({ex,r})});
+  h+=`<div class="card"><div class="ctitle">다음에 증량할 종목</div>${ups.length?ups.map(u=>`<div class="pr"><div class="pn">${u.ex.name}<small>${md(u.r.date)} · ${u.r.data.sets.filter(s=>s.done).map(s=>fmtSet(u.ex,s)).join(' / ')}</small></div><span class="up">${ICON.up} 증량</span></div>`).join(''):'<div class="empty">목표 반복수 상단을 전 세트 채우면 여기에 떠.</div>'}</div>`;
+  // 주요 종목 기록
+  const ks=sortedKeys();let prh='';
+  KEY_LIFTS.forEach(id=>{const ex=EX[id];const hist=[];ks.forEach(k=>{const d=state.logs[k].ex&&state.logs[k].ex[id];if(!d)return;const ws=d.sets.filter(s=>s.done&&+s.w).map(s=>+s.w);if(ws.length)hist.push({k,w:Math.max(...ws)})});
+    if(!hist.length)return;const best=Math.max(...hist.map(x=>x.w));const last=hist.slice(-8);const mn=Math.min(...last.map(x=>x.w)),mx=Math.max(...last.map(x=>x.w));
+    const pts=last.map((x,i)=>`${last.length===1?35:i/(last.length-1)*66+2},${mx===mn?14:26-(x.w-mn)/(mx-mn)*22}`).join(' ');
+    prh+=`<div class="pr"><div class="pn">${ex.name}<small>최근 ${hist[hist.length-1].w}kg · ${md(hist[hist.length-1].k)}</small></div>
+    <svg viewBox="0 0 70 30" height="30"><polyline points="${pts}" fill="none" stroke="${GROUP[ex.group].c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="pv">${best}<small style="font-size:11px;color:var(--sub)">kg</small></div></div>`});
+  h+=`<div class="card"><div class="ctitle">주요 종목 최고 무게</div>${prh||'<div class="empty">무게를 기록하면 종목별 추이가 그려져.</div>'}</div>`;
+  $('#view').innerHTML=h;
+}
+
+function renderGuide(){
+  const ic=(c,p)=>`<svg viewBox="0 0 52 52"><rect width="52" height="52" rx="15" fill="${c}" opacity=".16"/><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${p}</g></svg>`;
+  let h=`
+  <div class="card guide">${ic('#51cf66','<path d="M14 36l9-9 6 6 10-12"/><path d="M32 21h7v7"/>')}<div><h3>증량 규칙</h3><p>목표 반복수 <b>상단</b>을 전 세트 채우면 다음 주에 무게를 올려(덤벨 한 단계). 앱이 자동으로 "증량" 표시를 띄워줘. 무게를 기록 안 하면 리컴포지션은 안 돼.</p></div></div>
+  <div class="card guide">${ic('#20c997','<path d="M22 12c-2 8 0 14 3 18s3 8 1 10"/><path d="M30 12c1 6 4 10 4 16s-3 10-3 12"/><path d="M20 42h14"/>')}<div><h3>종아리</h3><p>반동은 빼고, 바닥에서 늘린 상태로 <b>2초</b>, 꼭대기에서 <b>1초</b> 멈춰. 유전 영향이 커서 6개월 단위로 봐야 해.</p></div></div>
+  <div class="card guide">${ic('#ff5d73','<path d="M14 20c4-4 8-4 12 0 4-4 8-4 12 0"/><path d="M16 26c3 6 7 9 10 9s7-3 10-9"/><path d="M20 15l6 4 6-4"/>')}<div><h3>가슴</h3><p>날개뼈를 모으고 내린 상태로 고정해. 이게 안 되면 어깨랑 삼두가 일을 다 가져가.</p></div></div>
+  <div class="card guide">${ic('#ffd43b','<path d="M10 28h8l4-9 6 16 4-10 3 3h7"/>')}<div><h3>HIIT는 주 3~4회</h3><p>HIIT와 웨이트가 너무 잦으면 회복이 부족해서 근육이 안 붙어. 하체 하는 목요일 아침엔 HIIT 빼기.</p></div></div>
+  <div class="card guide">${ic('#ff922b','<circle cx="26" cy="27" r="12"/><path d="M26 21v6l4 3"/><path d="M14 13l-3 3M38 13l3 3"/>')}<div><h3>식단 (이게 제일 중요)</h3><ul>
+    <li>하루 소모량 약 <b>2,450kcal</b> (기초대사 1,544 × 활동 1.6)</li><li>목표 섭취 <b>2,000~2,150kcal</b></li><li>단백질 <b>120~140g</b></li><li>지방 늘어난 원인(회식·술·야식 빈도)부터 체크. 메모에 적어두자.</li></ul></div></div>
+  <div class="card"><div class="ctitle">인바디 요약 & 8주 뒤 목표</div>
+    <table class="t"><tr><th>항목</th><th>현재</th><th>8주 목표</th></tr>
+    <tr><td>체지방률</td><td>21.4%</td><td><b>18~19%</b></td></tr>
+    <tr><td>골격근량</td><td>30.3kg</td><td><b>30.5~31kg</b></td></tr>
+    <tr><td>내장지방</td><td>-</td><td><b>5 이하</b></td></tr></table>
+    <p style="font-size:12.5px;color:var(--sub);line-height:1.6;margin:10px 0 0">최근 +2.1kg 중 1.9kg이 지방, 골격근 변화 0.0. 팔 근육 85.7/87.0%로 가장 낮고 몸통 90.5%, 다리 96%. 뱃살은 복근운동으로 안 빠지고 전체 체지방이 줄어야 빠져.</p></div>
+  <div class="card"><div class="ctitle">주간 구성</div><table class="t"><tr><th>요일</th><th>웨이트 40분</th><th>아침 20분</th></tr>
+    ${[1,2,3,4,5,6,0].map(d=>`<tr><td style="color:${PROGRAM[d].color};font-weight:800">${DAYS[d]}</td><td>${PROGRAM[d].ex?PROGRAM[d].title:'휴식'}</td><td>${MORNING[PROGRAM[d].morning].n.replace(' 20분','')}</td></tr>`).join('')}</table></div>
+  <div class="card"><div class="ctitle">데이터 관리</div><p style="font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.6">기록은 이 브라우저에만 저장돼. 가끔 백업 파일로 내보내 두고, 폰을 바꾸거나 브라우저 데이터를 지우기 전엔 꼭 백업해.</p>
+    <div class="btns"><button class="btn" data-act="export">백업 내보내기</button><button class="btn" data-act="import">백업 불러오기</button><button class="btn danger" data-act="reset">전체 기록 초기화</button></div></div>`;
+  $('#view').innerHTML=h;
+}
+
+/* ================= 타이머 ================= */
+let actx,tm={end:0,total:0,iv:null,name:''};
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?1175:880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.0001,t+i*.28);g.gain.exponentialRampToValueAtTime(.35,t+i*.28+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.28+.22);o.start(t+i*.28);o.stop(t+i*.28+.25)}}catch(e){}}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function startTimer(sec,name){tm.end=Date.now()+sec*1000;tm.total=sec;tm.name=name;$('#tname').textContent=name;$('#timer').classList.remove('hidden','end');clearInterval(tm.iv);tm.iv=setInterval(tick,200);tick()}
+function tick(){const left=Math.max(0,Math.ceil((tm.end-Date.now())/1000));$('#tval').textContent=fmtRest(left);$('#tbar').style.width=(tm.total?left/tm.total*100:0)+'%';
+  if(left<=0){clearInterval(tm.iv);$('#timer').classList.add('end');$('#tname').textContent='휴식 끝! 다음 세트 가자';beep();if(navigator.vibrate)navigator.vibrate([300,120,300]);setTimeout(()=>{if(Date.now()>=tm.end)$('#timer').classList.add('hidden')},6000)}}
+
+/* ================= 효과 ================= */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+function confetti(){const cv=$('#confetti'),cx=cv.getContext('2d');cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.scale(devicePixelRatio,devicePixelRatio);
+  const cols=['#ff5d73','#ffd43b','#51cf66','#4dabf7','#b197fc','#ff922b'];const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:Math.random()*7+4,c:cols[Math.random()*6|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  const t0=performance.now();(function f(t){cx.clearRect(0,0,innerWidth,innerHeight);ps.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});if(t-t0<2800)requestAnimationFrame(f);else cx.clearRect(0,0,innerWidth,innerHeight)})(t0)}
+
+/* ================= 이벤트 ================= */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=dkey(sel);
+  if(a==='day'){sel=pkey(b.dataset.k);render();scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='wprev'||a==='wnext'){sel=addDays(sel,a==='wprev'?-7:7);render();return}
+  if(a==='today'){const n=new Date();sel=new Date(n.getFullYear(),n.getMonth(),n.getDate());render();return}
+  if(a==='tab'){tab=b.dataset.t;render();scrollTo({top:0});return}
+  if(a==='cardio'){const L=getLog(k,true);const before=dayPct(k);L.cardio=L.cardio===b.dataset.v?null:b.dataset.v;saveNow();render();if(before<1&&dayPct(k)>=1){confetti();toast('오늘 루틴 완료! 수고했어')}return}
+  if(a==='opt'){const ex=EX[b.dataset.ex];ensureEx(k,ex).opt=+b.dataset.i;save();renderDay();return}
+  if(a==='addset'){const d=ensureEx(k,EX[b.dataset.ex]);d.sets.push({w:d.sets.at(-1)?.w||'',r:'',done:false});save();renderDay();renderWeek();return}
+  if(a==='delset'){const d=ensureEx(k,EX[b.dataset.ex]);if(d.sets.length>1)d.sets.pop();save();renderDay();renderWeek();return}
+  if(a==='timer'){unlockAudio();const ex=EX[b.dataset.ex];startTimer(ex.rest,ex.name);return}
+  if(a==='check'){unlockAudio();const ex=EX[b.dataset.ex],i=+b.dataset.i,d=ensureEx(k,ex),s=d.sets[i];const before=dayPct(k);
+    const row=b.closest('.set');const wi=row.querySelector('[data-f=w]'),ri=row.querySelector('[data-f=r]');
+    if(wi)s.w=wi.value;if(ri)s.r=ri.value;
+    if(!s.done){if(wi&&!s.w&&b.dataset.pw)s.w=b.dataset.pw;if(!s.r&&b.dataset.pr)s.r=b.dataset.pr;s.done=true;
+      const last=d.sets.every(x=>x.done);
+      if(!(last&&ex===PROGRAM[sel.getDay()].ex.at(-1)))startTimer(ex.rest,ex.ss&&ex.rest<=30?`${ex.name} → 바로 슈퍼세트 다음 종목`:`${ex.name} ${i+1}세트 완료`);
+      if(navigator.vibrate)navigator.vibrate(30);
+      if(last&&isTopHit(ex,d))toast(`${ex.name}: 목표 상단 달성! 다음 주 증량`);}
+    else s.done=false;
+    saveNow();const y=scrollY;renderDay();renderWeek();scrollTo(0,y);
+    if(before<1&&dayPct(k)>=1){confetti();toast('오늘 루틴 완료! 수고했어')}return}
+  if(a==='tminus'){tm.end-=15000;tick();return}
+  if(a==='tplus'){tm.end=Math.max(tm.end,Date.now())+15000;tm.total+=15;$('#timer').classList.remove('end');clearInterval(tm.iv);tm.iv=setInterval(tick,200);tick();return}
+  if(a==='tclose'){clearInterval(tm.iv);$('#timer').classList.add('hidden');return}
+  if(a==='export'){const blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=`gymlog-backup-${dkey(new Date())}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('백업 파일을 저장했어');return}
+  if(a==='import'){$('#importFile').click();return}
+  if(a==='reset'){if(confirm('모든 운동 기록을 지울까? 되돌릴 수 없어.')){state={logs:{}};saveNow();render();toast('초기화했어')}return}
+});
+document.addEventListener('input',e=>{const t=e.target;const k=dkey(sel);
+  if(t.matches('.in')){const s=ensureEx(k,EX[t.dataset.ex]).sets[+t.dataset.i];s[t.dataset.f]=t.value.replace(',','.');save()}
+  if(t.id==='memo'){getLog(k,true).memo=t.value;save()}});
+$('#importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.logs)throw 0;state=j;saveNow();render();toast('백업을 불러왔어')}catch(err){alert('올바른 백업 파일이 아니야')}e.target.value=''});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm.end&&!$('#timer').classList.contains('hidden'))tick()});
+render();
+</script>
+
+<!-- ================= 3D 히어로 (Three.js) ================= -->
+<script type="module">
+let THREE=null;
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}catch(e2){}}
+if(THREE){
+  const wrap=document.getElementById('hero3d');
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  wrap.appendChild(renderer.domElement);
+  document.getElementById('fallback3d').style.display='none';
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,.9,8.2);camera.lookAt(0,0,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x1a1f2b,1.3));
+  const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(3,5,5);scene.add(key);
+  const rim=new THREE.PointLight(0xff5d73,40,20);rim.position.set(-3,1.5,-2);scene.add(rim);
+  const fill=new THREE.PointLight(0x7950f2,18,20);fill.position.set(3,-1,3);scene.add(fill);
+  // 별
+  const sg=new THREE.BufferGeometry();const sp=[];for(let i=0;i<160;i++)sp.push((Math.random()-.5)*14,(Math.random()-.3)*7,-3-Math.random()*6);
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+  const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.035,transparent:true,opacity:.7}));scene.add(stars);
+  // 그림자
+  const sc=document.createElement('canvas');sc.width=sc.height=128;const g2=sc.getContext('2d');const gr=g2.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g2.fillStyle=gr;g2.fillRect(0,0,128,128);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.15;scene.add(shadow);
+  const holder=new THREE.Group();scene.add(holder);
+  let obj=null,mode='',col='';
+  function dumbbell(color){
+    const g=new THREE.Group();
+    const chrome=new THREE.MeshStandardMaterial({color:0xdfe3ea,metalness:.85,roughness:.22});
+    const plate=new THREE.MeshStandardMaterial({color,metalness:.25,roughness:.38});
+    const dark=new THREE.MeshStandardMaterial({color:0x23262d,metalness:.4,roughness:.6});
+    const cyl=(r,l,m,x=0,seg=48)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,seg),m);c.rotation.z=Math.PI/2;c.position.x=x;g.add(c);return c};
+    cyl(.1,2.7,chrome);cyl(.125,.95,dark);
+    [-1,1].forEach(s=>{
+      cyl(.17,.1,chrome,s*.56,24);
+      [[.72,.66,.2],[.95,.52,.18],[1.15,.38,.14]].forEach(([x,r,t])=>{cyl(r,t,plate,s*x);const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.03,12,64),chrome);ring.rotation.y=Math.PI/2;ring.position.x=s*x;g.add(ring);cyl(.16,t+.02,chrome,s*x,24)});
+      cyl(.14,.08,chrome,s*1.3,24);
+    });
+    return g}
+  function moon(color){
+    const g=new THREE.Group();
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.85,64,64),new THREE.MeshStandardMaterial({color:0xeef1f6,roughness:.85}));g.add(m);
+    const cm=new THREE.MeshStandardMaterial({color:0xc3c9d4,roughness:1});
+    [[.4,.3,.65],[-.3,.45,.6],[.1,-.35,.75],[-.5,-.2,.55],[.55,-.1,.55]].forEach(([x,y,z],i)=>{const c=new THREE.Mesh(new THREE.SphereGeometry(.1+i%3*.05,24,24),cm);c.position.set(x,y,z).normalize().multiplyScalar(.82);c.scale.set(1,1,.35);c.lookAt(0,0,0);g.add(c)});
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.025,8,120),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.8}));ring.rotation.x=1.25;g.add(ring);
+    const sat=new THREE.Mesh(new THREE.SphereGeometry(.11,24,24),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.6}));g.add(sat);g.userData.sat=sat;g.userData.ring=ring;
+    return g}
+  function setMode(d){if(!d||(d.mode===mode&&d.color===col))return;mode=d.mode;col=d.color;
+    if(obj){holder.remove(obj);obj.traverse(o=>{o.geometry&&o.geometry.dispose()})}
+    obj=mode==='dumbbell'?dumbbell(col):moon(col);holder.add(obj);rim.color.set(col);holder.scale.setScalar(.01);pop=0}
+  let pop=1;
+  window.addEventListener('hero',e=>setMode(e.detail));setMode(window.HERO);
+  function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  new ResizeObserver(resize).observe(wrap);resize();
+  let drag=false,lx=0,vy=0,rotY=.6;
+  const cv=renderer.domElement;
+  cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX});
+  addEventListener('pointermove',e=>{if(!drag)return;vy=(e.clientX-lx)*.01;rotY+=vy;lx=e.clientX});
+  addEventListener('pointerup',()=>drag=false);
+  const clock=new THREE.Clock();
+  (function loop(){requestAnimationFrame(loop);if(document.hidden||wrap.offsetParent===null)return;const t=clock.getElapsedTime();
+    if(!drag){vy*=.94;rotY+=.006+vy}
+    if(pop<1){pop=Math.min(1,pop+.05);const s=1-Math.pow(1-pop,3)*1;holder.scale.setScalar(.01+s*.99+Math.sin(pop*Math.PI)*.08)}
+    holder.rotation.y=rotY;holder.rotation.x=mode==='dumbbell'?.35+Math.sin(t*.8)*.08:.15;holder.rotation.z=mode==='dumbbell'?-.25:0;
+    holder.position.y=Math.sin(t*1.6)*.09+.05;shadow.scale.setScalar(1-Math.sin(t*1.6)*.06);
+    if(obj&&obj.userData.sat){const a=t*1.2;const r=1.35;const p=new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0).applyEuler(obj.userData.ring.rotation);obj.userData.sat.position.copy(p)}
+    stars.rotation.y=t*.01;
+    renderer.render(scene,camera)})();
+}
+</script>
+</body>
+</html>
